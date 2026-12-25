@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>钨市场周报 · 研究总台</title>
+<!--
+  周报板块目录页
+  新增一期周报：把周报 HTML 放到 weekly-YYYYMMDD.html（与目录页同级），
+  然后在下方 REPORTS 数组最前面追加一条记录即可（按日期倒序）。
+-->
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --text:#1f2329; --muted:#6b7280; --border:#e5e7eb;
+    --accent:#1f2329; --blue:#1565c0; --blue-soft:#e3f2fd;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",Arial,sans-serif;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px 60px;}
+
+  header{display:flex;align-items:center;justify-content:space-between;
+         padding:20px 0;border-bottom:1px solid var(--border);margin-bottom:40px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .logo{width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;
+        display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;}
+  .brand h1{margin:0;font-size:17px;letter-spacing:.3px;}
+  .brand .en{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:2px;}
+  .header-link{font-size:12px;color:var(--muted);text-decoration:none;border:1px solid var(--border);
+               padding:7px 12px;border-radius:20px;background:#fff;}
+  .header-link:hover{border-color:var(--blue);color:var(--blue);}
+
+  .hero{margin-bottom:22px;}
+  .crumb{font-size:12px;color:var(--muted);margin-bottom:14px;}
+  .crumb a{color:var(--muted);text-decoration:none;}
+  .crumb a:hover{color:var(--blue);}
+  .hero h2{font-size:34px;margin:0 0 10px;letter-spacing:-.5px;font-weight:750;}
+  .hero p{color:var(--muted);font-size:14px;margin:0;line-height:1.8;}
+
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 4px;}
+  .stat{background:#fff;border:1px solid var(--border);border-radius:10px;
+        padding:9px 15px;font-size:12px;color:var(--muted);}
+  .stat b{color:var(--text);font-size:15px;margin-right:5px;font-weight:700;}
+
+  .search-wrap{position:relative;margin:26px 0 18px;}
+  .search-wrap input{width:100%;padding:15px 44px 15px 46px;font-size:15px;
+    border:1px solid var(--border);border-radius:12px;background:#fff;outline:none;
+    box-shadow:0 1px 3px rgba(0,0,0,.03);transition:border-color .2s,box-shadow .2s;}
+  .search-wrap input:focus{border-color:#9ca3af;box-shadow:0 4px 16px rgba(0,0,0,.06);}
+  .search-wrap .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);
+    font-size:19px;color:#9ca3af;}
+  .search-wrap .clear{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    color:#9ca3af;cursor:pointer;font-size:18px;display:none;user-select:none;}
+
+  .section-title{font-size:13px;color:var(--muted);margin:0 0 14px;font-weight:600;}
+  .year{font-size:14px;font-weight:700;margin:26px 0 12px;display:flex;align-items:center;gap:10px;}
+  .year span{font-size:11px;color:var(--muted);font-weight:400;}
+  .year::after{content:"";flex:1;height:1px;background:var(--border);}
+
+  .wk-item{background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:20px 22px;text-decoration:none;color:inherit;display:flex;align-items:center;gap:20px;
+    margin-bottom:12px;transition:transform .15s,box-shadow .15s,border-color .15s;}
+  .wk-item:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07);border-color:#b9d2f0;}
+  .wk-no{width:76px;flex:none;text-align:center;border-right:1px solid var(--border);padding-right:16px;}
+  .wk-no .n{font-size:20px;font-weight:750;color:var(--blue);line-height:1.1;}
+  .wk-no .t{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-top:6px;}
+  .wk-main{flex:1;min-width:0;}
+  .wk-main h3{font-size:16px;margin:0 0 7px;}
+  .wk-main p{font-size:12px;color:var(--muted);line-height:1.75;margin:0 0 11px;}
+  .wk-tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .wk-tags span{font-size:10px;color:var(--muted);border:1px solid var(--border);
+    padding:2px 8px;border-radius:10px;}
+  .wk-meta{font-size:11px;color:#9ca3af;margin-top:11px;}
+  .wk-go{flex:none;color:var(--blue);font-size:13px;font-weight:600;white-space:nowrap;}
+  @media(max-width:640px){
+    .wk-item{flex-wrap:wrap;gap:12px;}
+    .wk-no{width:auto;border-right:0;padding-right:0;text-align:left;display:flex;align-items:baseline;gap:8px;}
+    .wk-no .t{margin:0;}
+    .wk-go{width:100%;}
+  }
+
+  .empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:14px;display:none;}
+  .empty .big{font-size:36px;color:#d1d5db;margin-bottom:12px;}
+  .note{font-size:12px;color:var(--muted);line-height:1.8;margin:26px 0 0;
+        border-left:3px solid #d6e4f7;padding-left:12px;}
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--border);
+    font-size:12px;color:#9ca3af;text-align:center;line-height:1.8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">研</div>
+      <div>
+        <h1>研究总台</h1>
+        <div class="en">COMMODITY &amp; INDUSTRY RESEARCH</div>
+      </div>
+    </div>
+    <a class="header-link" href="index.html">← 返回总台</a>
+  </header>
+
+  <section class="hero">
+    <div class="crumb"><a href="index.html">研究总台</a> / 周报板块</div>
+    <h2>钨市场周报</h2>
+    <p>每周一期，跟踪钨产业链价格、供应库存、进出口、成本利润与钨价走势预测。</p>
+  </section>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="search-wrap">
+    <span class="icon">⌕</span>
+    <input type="text" id="search" placeholder="搜索期号、日期或关键词，例如「20261224」「价格」" autocomplete="off">
+    <span class="clear" id="clear">×</span>
+  </div>
+
+  <div class="section-title" id="countLabel">全部周报</div>
+  <div id="list"></div>
+  <div class="empty" id="empty">
+    <div class="big">⌕</div>
+    没有找到对应周报<br>换个关键词试试，例如「20261224」
+  </div>
+
+  <p class="note">后续每周周报将陆续收录于此，按发布日期倒序排列；点击任意一期即可打开完整交互周报（图表可悬停查看数据，并支持 PDF 下载）。</p>
+
+  <footer>
+    研究总台 · 周报板块 · 持续更新中 · 内容仅供研究参考，不构成投资建议
+  </footer>
+</div>
+
+<script>
+// 新增一期：把周报 HTML 放到 weekly-YYYYMMDD.html（与目录页同级），并在数组最前面追加一条。
+const REPORTS = [
+  {
+    no: "51",
+    noLabel: "第51周",
+    title: "钨市场周报 · 第20261224期",
+    date: "2026-12-24",
+    period: "12.18 — 12.24 · 第51周",
+    desc: "65度黑钨精矿均价35.8万元/吨、仲钨酸铵56万元/吨，本周钨价整体偏弱。含本周涨跌表、价格走势与精废价差、供应库存、需求与进出口、成本利润、国际市场及钨价走势预测。",
+    tags: ["价格走势", "供应库存", "进出口", "成本利润", "钨价预测"],
+    href: "weekly-20261224.html"
+  }
+];
+
+const list = document.getElementById('list');
+const search = document.getElementById('search');
+const clear = document.getElementById('clear');
+const empty = document.getElementById('empty');
+const countLabel = document.getElementById('countLabel');
+const stats = document.getElementById('stats');
+
+function render(){
+  const q = search.value.trim().toLowerCase();
+  const rows = REPORTS.filter(r=>{
+    const hay = (r.title+' '+r.desc+' '+r.tags.join(' ')+' '+r.period+' '+r.date+' '+r.noLabel).toLowerCase();
+    return hay.includes(q);
+  });
+  const years = {};
+  rows.forEach(r=>{ const y=r.date.slice(0,4); (years[y]=years[y]||[]).push(r); });
+  let html = '';
+  Object.keys(years).sort().reverse().forEach(y=>{
+    html += `<div class="year">${y} 年<span>${years[y].length} 期</span></div>`;
+    years[y].forEach(r=>{
+      html += `
+      <a class="wk-item" href="${r.href}">
+        <div class="wk-no"><div class="n">${r.no}</div><div class="t">${r.noLabel}</div></div>
+        <div class="wk-main">
+          <h3>${r.title}</h3>
+          <p>${r.desc}</p>
+          <div class="wk-tags">${r.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+          <div class="wk-meta">统计周期 ${r.period} · 发布 ${r.date} · 交互报告</div>
+        </div>
+        <div class="wk-go">查看周报 →</div>
+      </a>`;
+    });
+  });
+  list.innerHTML = html;
+  empty.style.display = rows.length ? 'none' : 'block';
+  list.style.display = rows.length ? 'block' : 'none';
+  countLabel.textContent = (q ? '搜索结果' : '全部周报') + ' · ' + rows.length + ' 期';
+  clear.style.display = q ? 'block' : 'none';
+}
+
+const total = REPORTS.length;
+const latest = REPORTS.map(r=>r.date).sort().reverse()[0] || '—';
+stats.innerHTML = `<div class="stat"><b>${total}</b>期已收录</div>`
+  + `<div class="stat"><b>${latest}</b>最新一期</div>`
+  + `<div class="stat">每周更新</div>`;
+
+search.addEventListener('input', render);
+clear.onclick = ()=>{ search.value=''; render(); search.focus(); };
+render();
+</script>
+</body>
+</html>

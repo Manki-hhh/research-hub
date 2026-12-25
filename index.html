@@ -68,6 +68,22 @@
   .entry-meta{font-size:11px;color:#9ca3af;border-top:1px solid #f0f1f3;padding-top:12px;
     display:flex;justify-content:space-between;}
 
+  /* 周报板块：入口卡片加宽突出 */
+  .entry--wide{grid-column:span 2;display:flex;align-items:center;gap:20px;
+    background:linear-gradient(105deg,#f4f8ff 0%,#fff 68%);border-color:#d6e4f7;}
+  .entry--wide:hover{border-color:#8fb3e0;}
+  .entry--wide .entry-main{flex:1;}
+  .entry--wide .entry-top{display:none;}
+  .entry--wide h3{margin:0 0 8px;font-size:19px;}
+  .entry--wide p{min-height:0;margin:0 0 14px;max-width:620px;}
+  .entry--wide .entry-meta{border-top:1px solid #e8eef7;padding-top:11px;max-width:620px;}
+  .entry--wide .wide-icon{width:66px;height:66px;flex:none;border-radius:15px;
+    background:#e3f2fd;color:#1565c0;display:flex;align-items:center;justify-content:center;
+    font-size:27px;font-weight:700;}
+  .entry--wide .go{flex:none;color:#1565c0;font-size:13px;font-weight:600;white-space:nowrap;}
+  @media(max-width:640px){.entry--wide{grid-column:span 1;flex-wrap:wrap;}
+    .entry--wide .wide-icon{width:48px;height:48px;font-size:20px;}}
+
   .empty{text-align:center;color:var(--muted);padding:60px 20px;font-size:14px;display:none;}
   .empty .big{font-size:36px;color:#d1d5db;margin-bottom:12px;}
 
@@ -106,9 +122,10 @@
     <div class="chip" data-cat="库存">库存</div>
     <div class="chip" data-cat="财报">财报</div>
     <div class="chip" data-cat="进出口">进出口</div>
+    <div class="chip" data-cat="周报">周报</div>
   </div>
 
-  <div class="section-title" id="countLabel">全部入口 · 1</div>
+  <div class="section-title" id="countLabel">全部入口 · 3</div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty">
     <div class="big">⌕</div>
@@ -122,6 +139,18 @@
 
 <script>
 const ENTRIES = [
+  {
+    title: "钨市场周报",
+    desc: "每周一期：钨精矿、APT、碳化钨及废钨价格走势，供应库存、进出口、成本利润与钨价预测；交互图表可悬停查看数据，支持 PDF 下载。",
+    tags: ["周报", "价格", "库存", "进出口", "产业链"],
+    tagLabel: "周报",
+    icon: "周",
+    iconBg: "#e3f2fd", iconColor: "#1565c0",
+    href: "weekly.html",
+    updated: "2026-12-24",
+    type: "周报目录",
+    wide: true
+  },
   {
     title: "股价分析",
     desc: "厦门钨业、中钨高新股价与黑钨精矿价格走势，叠加财报节点、扣非净利润与百川工厂库存。",
@@ -161,14 +190,18 @@ function render(){
     return catOk && hay.includes(q);
   });
   grid.innerHTML = list.map(e=>`
-    <a class="entry" href="${e.href}">
-      <div class="entry-top">
-        <div class="entry-icon" style="background:${e.iconBg};color:${e.iconColor}">${e.icon}</div>
-        <span class="entry-tag">${e.tagLabel}</span>
+    <a class="entry${e.wide?' entry--wide':''}" href="${e.href}">
+      ${e.wide?`<div class="wide-icon">${e.icon}</div>`:''}
+      <div class="entry-main">
+        ${e.wide?'':`<div class="entry-top">
+          <div class="entry-icon" style="background:${e.iconBg};color:${e.iconColor}">${e.icon}</div>
+          <span class="entry-tag">${e.tagLabel}</span>
+        </div>`}
+        <h3>${e.title}${e.wide?'<span class="entry-tag" style="margin-left:10px;vertical-align:3px">'+e.tagLabel+'</span>':''}</h3>
+        <p>${e.desc}</p>
+        <div class="entry-meta"><span>${e.type}</span><span>更新 ${e.updated}</span></div>
       </div>
-      <h3>${e.title}</h3>
-      <p>${e.desc}</p>
-      <div class="entry-meta"><span>${e.type}</span><span>更新 ${e.updated}</span></div>
+      ${e.wide?'<div class="go">进入周报板块 →</div>':''}
     </a>
   `).join('');
   empty.style.display = list.length ? 'none' : 'block';
