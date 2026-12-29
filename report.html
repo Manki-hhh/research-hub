@@ -57,19 +57,19 @@
     2022-12至2025-05来自上市公司年报披露的安泰科月度表，2025-2026关键节点来自中钨在线/新华财经/证券时报，
     锚点之间为线性插值（图中以数值体现，未逐月标注来源）。库存数据来自百川盈孚（用户提供文件），
     周口径为周四~下周三（如 202646 = 2026-11-12~2026-11-18），图中以周结束日对齐。
-    黄色虚线=黑钨精矿价格（右轴）；灰色点线=中信一级有色金属指数（右二轴，用户提供Wind导出数据）。
+    黄色虚线=黑钨精矿价格（右轴）；灰色点线=上证指数（右二轴，通达信 000001.SH 日线）。
   </div>
 
   <div class="card">
-    <h2>图1｜厦门钨业股价 + 钨价 + 中信一级有色</h2>
-    <div class="sub">左轴：厦门钨业前复权收盘价（元）；右轴：黑钨精矿价格（万元/标吨）；右二轴：中信一级有色金属指数（点）。彩色竖线/箭头为指定的关键事件节点。</div>
+    <h2>图1｜厦门钨业股价 + 钨价 + 上证指数</h2>
+    <div class="sub">左轴：厦门钨业前复权收盘价（元）；右轴：黑钨精矿价格（万元/标吨）；右二轴：上证指数（点）。</div>
     <div id="chart1" class="chart tall"></div>
     <div class="legend-tip" id="finLegend1"></div>
   </div>
 
   <div class="card">
-    <h2>图2｜中钨高新股价 + 钨价 + 中信一级有色</h2>
-    <div class="sub">左轴：中钨高新前复权收盘价（元）；右轴：黑钨精矿价格（万元/标吨）；右二轴：中信一级有色金属指数（点）。标注方式同图1。</div>
+    <h2>图2｜中钨高新股价 + 钨价 + 上证指数</h2>
+    <div class="sub">左轴：中钨高新前复权收盘价（元）；右轴：黑钨精矿价格（万元/标吨）；右二轴：上证指数（点）。</div>
     <div id="chart2" class="chart tall"></div>
     <div class="legend-tip" id="finLegend2"></div>
   </div>
@@ -200,9 +200,6 @@ function buildLegend(id){
   }
   document.getElementById(id).innerHTML = fh;
 }
-buildLegend('finLegend1');
-buildLegend('finLegend2');
-
 // ---------- 财报节点 tooltip ----------
 function finParams(p){
   const v = p.value || [];
@@ -296,16 +293,16 @@ function buildCompanyChart(domId, company, col, withEvents){
       data:matched.map(e=>[e.date, e.close, e.dir, e.ang, e.alen, e.short, e.anchorDate, e.anchorClose, e.lblDy||0])
     }];
   }
-  const citicLine = {
-    name:'中信一级有色',type:'line',yAxisIndex:2,showSymbol:false,smooth:false,
+  const sseLine = {
+    name:'上证指数',type:'line',yAxisIndex:2,showSymbol:false,smooth:false,
     lineStyle:{width:1.4,color:'#90a4ae',type:'dotted'},itemStyle:{color:'#90a4ae'},
-    data:D.citic
+    data:D.sse.map(p=>[p.date,p.close])
   };
   const series = [priceLine, {
     name:'黑钨精矿(65%)',type:'line',yAxisIndex:1,showSymbol:false,smooth:false,
     lineStyle:{width:2,color:color.tungsten,type:'dashed'},itemStyle:{color:color.tungsten},
     data:tungstenDaily
-  }, citicLine, ...arrowSeries];
+  }, sseLine, ...arrowSeries];
   c.setOption({
     animation:false,
     tooltip:{trigger:'axis',confine:true,axisPointer:{type:'cross'},formatter:ps=>{
@@ -324,29 +321,29 @@ function buildCompanyChart(domId, company, col, withEvents){
           } else s+='<br/>　扣非归母净利润：—';
         } else if(p.seriesName==='黑钨精矿(65%)'){
           if(p.value&&p.value[1]!=null) s+='<br/><span style="color:'+color.tungsten+'">━</span> 钨价：'+Number(p.value[1]).toFixed(2)+' 万元/标吨';
-        } else if(p.seriesName==='中信一级有色'){
-          if(p.value&&p.value[1]!=null) s+='<br/><span style="color:#90a4ae">┄</span> 中信一级有色：'+Number(p.value[1]).toFixed(2)+' 点';
+        } else if(p.seriesName==='上证指数'){
+          if(p.value&&p.value[1]!=null) s+='<br/><span style="color:#90a4ae">┄</span> 上证指数：'+Number(p.value[1]).toFixed(2)+' 点';
         } else if(p.seriesName===company){
           if(p.value&&p.value[1]!=null) s+='<br/><span style="color:'+col+'">━</span> 收盘价：'+Number(p.value[1]).toFixed(2)+' 元';
         }
       }
       return s;
     }},
-    legend:{data:[company,'黑钨精矿(65%)','中信一级有色'],top:4,textStyle:{fontSize:11}},
-    grid:{left:58,right:104,top:(withEvents?42+D.maxC1Level*16:42),bottom:90},
+    legend:{data:[company,'黑钨精矿(65%)','上证指数'],top:4,textStyle:{fontSize:11}},
+    grid:{left:58,right:120,top:(withEvents?42+D.maxC1Level*16:42),bottom:90},
     xAxis:{type:'category',data:stockDates,axisLabel:{fontSize:10,interval:Math.floor(stockDates.length/12)}},
     yAxis:[
       {type:'value',scale:true,name:'股价(元)',nameLocation:'end',axisLabel:{fontSize:10},splitLine:{lineStyle:{color:'#eef0f3'}}},
       {type:'value',scale:true,name:'钨价(万元/吨)',nameLocation:'middle',nameGap:52,axisLabel:{fontSize:10},splitLine:{show:false}},
-      {type:'value',scale:true,name:'中信有色',nameLocation:'middle',nameGap:52,position:'right',offset:52,axisLabel:{fontSize:10},splitLine:{show:false}}
+      {type:'value',scale:true,name:'上证指数',nameLocation:'middle',nameGap:52,position:'right',offset:52,axisLabel:{fontSize:10},splitLine:{show:false}}
     ],
     dataZoom:[{type:'inside',start:0,end:100},{type:'slider',height:22,bottom:24,start:0,end:100}],
     series:series
   });
   return c;
 }
-const c1 = buildCompanyChart('chart1','厦门钨业',color.xmt,true);
-const c2 = buildCompanyChart('chart2','中钨高新',color.zw,true);
+const c1 = buildCompanyChart('chart1','厦门钨业',color.xmt,false);
+const c2 = buildCompanyChart('chart2','中钨高新',color.zw,false);
 
 // ---------- 图3：两家公司股价 + 钨价（标注公司事件与Rubin发布） ----------
 const c3 = echarts.init(document.getElementById('chart3'));
